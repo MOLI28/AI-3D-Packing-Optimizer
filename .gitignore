@@ -1,0 +1,13 @@
+# Python environment
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Mac/Windows system files
+.DS_Store
+Thumbs.db
+
+# Streamlit specific
+.streamlit/secrets.toml
