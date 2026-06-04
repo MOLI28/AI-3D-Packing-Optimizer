@@ -1,13 +1,13 @@
-# Python environment
+# Python cache files
 __pycache__/
-*.pyc
-.venv/
+*.py[cod]
+*$py.class
+
+# Virtual environments
 venv/
 env/
+.env
 
-# Mac/Windows system files
+# OS generated files
 .DS_Store
 Thumbs.db
-
-# Streamlit specific
-.streamlit/secrets.toml

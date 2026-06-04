@@ -57,7 +57,8 @@ class Placement:
         return (self.x + self.w / 2, self.y + self.h / 2, self.z + self.d / 2)
 
 def overlaps_1d(a_min: float, a_max: float, b_min: float, b_max: float) -> bool:
-    return a_min < b_max and b_min < a_max
+    epsilon = 1e-5
+    return (a_min + epsilon) < b_max and (b_min + epsilon) < a_max
 
 def boxes_intersect(a: Placement, b: Placement) -> bool:
     return (overlaps_1d(a.x, a.max_x, b.x, b.max_x) and 

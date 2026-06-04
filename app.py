@@ -62,7 +62,6 @@ def normalize_items_df(df: pd.DataFrame) -> pd.DataFrame:
         if col not in normalized.columns:
             normalized[col] = False if col == "fragile" else ""
     return normalized[REQUIRED_COLUMNS]
-
 # --- 3D VISUALIZATION ENGINE ---
 def build_figure(placements, bin_w, bin_h, bin_d, heavy_threshold):
     fig = go.Figure()
@@ -270,14 +269,22 @@ if "results" not in st.session_state:
 tab1, tab2, tab3 = st.tabs(["🛒 Items Manifest", "🌐 3D Digital Twin", "📈 Analytics & Manifest"])
 
 # --- TAB 1: DATA ENTRY ---
+# --- TAB 1: DATA ENTRY ---
 with tab1:
     st.subheader("Manage Loading Manifest")
-    input_mode = st.radio("Add Method:", ("Bulk CSV Upload", "Manual Add"), horizontal=True)
+    input_mode = st.radio("Add Method:", ("Bulk JSON Upload", "Manual Add"), horizontal=True)
 
-    if input_mode == "Bulk CSV Upload":
-        uploaded = st.file_uploader("Drop CSV here", type=["csv"])
+    if input_mode == "Bulk JSON Upload":
+        uploaded = st.file_uploader("Drop JSON here", type=["json"])
+        
         if uploaded:
-            st.session_state.item_df = normalize_items_df(pd.read_csv(uploaded))
+            # FIX 1: The 'seek(0)' logic prevents the file-reading crash
+            if "last_loaded_file" not in st.session_state or st.session_state.last_loaded_file != uploaded.name:
+                uploaded.seek(0)
+                raw_df = pd.read_json(uploaded)
+                raw_df.columns = raw_df.columns.str.lower()
+                st.session_state.item_df = normalize_items_df(raw_df)
+                st.session_state.last_loaded_file = uploaded.name
     else:
         with st.form("add_item", clear_on_submit=True):
             cols = st.columns(6)
@@ -291,21 +298,22 @@ with tab1:
             if st.form_submit_button("Add to List"):
                 new = {"id":i_id,"name":i_name,"width":i_w,"height":i_h,"depth":i_d,"weight":i_wt,"fragile":i_fr}
                 st.session_state.item_df = pd.concat([st.session_state.item_df, pd.DataFrame([new])], ignore_index=True)
-    # 1. Force the numeric columns to be floats (decimals)
-# 1. Force the numeric columns to be floats (FIX: Used lowercase to match your packing.py!)
-    if 'width' in st.session_state.item_df.columns:
-        st.session_state.item_df['width'] = st.session_state.item_df['width'].astype(float)
-        st.session_state.item_df['height'] = st.session_state.item_df['height'].astype(float)
-        st.session_state.item_df['depth'] = st.session_state.item_df['depth'].astype(float)
-        st.session_state.item_df['weight'] = st.session_state.item_df['weight'].astype(float)
+                
+    # FIX 2: These lines are now safely indented inside the tab block
+    cols_to_convert = ['width', 'height', 'depth', 'weight']
+    for col in cols_to_convert:
+        if col in st.session_state.item_df.columns:
+            st.session_state.item_df[col] = pd.to_numeric(st.session_state.item_df[col], errors='coerce').fillna(0.0).astype(float)
+            
+    st.divider()
     
-    # 2. UN-INDENTED: These will now ALWAYS show up on screen!
-    st.session_state.item_df = st.data_editor(st.session_state.item_df, num_rows="dynamic", width="stretch")
-    
-    if st.button("🗑️ Reset All Items"):
+    if st.button("🗑️ Reset All Items", key="reset_items_main_btn"):
         st.session_state.item_df = pd.DataFrame(columns=REQUIRED_COLUMNS)
         st.rerun()
-    
+        
+    st.session_state.item_df = st.data_editor(st.session_state.item_df, num_rows="dynamic")
+
+    # FIX 3: safe_float is perfectly aligned with 4-space rules
     def safe_float(value, default=0.0):
         try:
             if pd.isna(value) or str(value).strip() == "":
@@ -316,74 +324,62 @@ with tab1:
             
     st.markdown("<br>", unsafe_allow_html=True)
     
-    # 3. Only show the run button if the table has rows
-    # Check if there is data in the dataframe
-    if len(st.session_state.item_df) > 0:
-        if st.button("🚀 RUN AI OPTIMIZATION", type="primary", use_container_width=True):
-            if not st.session_state.item_df.empty:
-                items = []
-                
-                with st.spinner("🧠 AI is calculating optimal 3D spatial layout & fleet logistics..."):    
-                    for _, r in st.session_state.item_df.iterrows():
-                        name_val = str(r.get('Name', r.get('name', ''))).strip()
-                        width_val = safe_float(r.get('Width', r.get('width', 0)))
-                        
-                        if name_val == "" or width_val == 0: continue
-                            
-                        items.append(Item(
-                            str(r.get('ID', r.get('id', ''))), name_val, width_val, 
-                            safe_float(r.get('Height', r.get('height', 0))), 
-                            safe_float(r.get('Depth', r.get('depth', 0))), 
-                            safe_float(r.get('Weight', r.get('weight', 0))), 
-                            bool(r.get('Fragile', r.get('fragile', False)))
-                        ))
-                
-                if len(items) > 0:
-                    # 1. Pack the primary container
-                    p, u, w = pack_items(items, bw, bh, bd, ht)
+    if st.button("🚀 RUN AI OPTIMIZATION", type="primary", use_container_width=True):
+        if not st.session_state.item_df.empty:
+            items = []
+            
+            with st.spinner("🧠 AI is calculating optimal 3D spatial layout & fleet logistics..."):    
+                for _, r in st.session_state.item_df.iterrows():
+                    name_val = str(r.get('name', '')).strip()
+                    width_val = safe_float(r.get('width', 0))
                     
-                    # ==========================================
-                    # 🚀 V2.0 MULTI-BIN LOGISTICS ENGINE
-                    # ==========================================
-                    total_bins = 1
-                    unfittable_count = 0
-                    leftovers = [x["item"] for x in u]
+                    if name_val == "" or width_val == 0: continue
+                        
+                    items.append(Item(
+                        str(r.get('id', '')), name_val, width_val, 
+                        safe_float(r.get('height', 0)), 
+                        safe_float(r.get('depth', 0)), 
+                        safe_float(r.get('weight', 0)), 
+                        bool(r.get('fragile', False))
+                    ))
+            
+            if len(items) > 0:
+                p, u, w = pack_items(items, bw, bh, bd, ht)
+                
+                total_bins = 1
+                unfittable_count = 0
+                leftovers = [x["item"] for x in u]
+                
+                while len(leftovers) > 0:
+                    valid_leftovers = []
+                    for item in leftovers:
+                        if any(r_w <= bw and r_h <= bh and r_d <= bd for r_w, r_h, r_d in item.get_rotations()):
+                            valid_leftovers.append(item)
+                        else:
+                            unfittable_count += 1
                     
-                    while len(leftovers) > 0:
-                        # Safety check: Is the item physically too big to ever fit?
-                        valid_leftovers = []
-                        for item in leftovers:
-                            if any(r_w <= bw and r_h <= bh and r_d <= bd for r_w, r_h, r_d in item.get_rotations()):
-                                valid_leftovers.append(item)
-                            else:
-                                unfittable_count += 1
-                        
-                        if not valid_leftovers: break 
-                        
-                        # Pack the next ghost container
-                        p2, u2, w2 = pack_items(valid_leftovers, bw, bh, bd, ht)
-                        if len(p2) == 0: break # Failsafe to prevent infinite loops
-                        
-                        total_bins += 1
-                        leftovers = [x["item"] for x in u2]
-                    # ==========================================
+                    if not valid_leftovers: break 
+                    
+                    p2, u2, w2 = pack_items(valid_leftovers, bw, bh, bd, ht)
+                    if len(p2) == 0: break 
+                    
+                    total_bins += 1
+                    leftovers = [x["item"] for x in u2]
 
-                    st.session_state.results = {
-                        "placements": p, 
-                        "unpacked": u, 
-                        "warnings": w, 
-                        "total_count": len(items), 
-                        "bin_dims": (bw, bh, bd, ht),
-                        "total_bins": total_bins,             # NEW: Save multi-bin count
-                        "unfittable_count": unfittable_count  # NEW: Save physically impossible items
-                    }
-                    st.success("✅ Analysis Complete. View results in Tab 2.")
-                else:
-                    st.error("⚠️ All items were skipped. Please check your dimensions.")
+                st.session_state.results = {
+                    "placements": p, 
+                    "unpacked": u, 
+                    "warnings": w, 
+                    "total_count": len(items), 
+                    "bin_dims": (bw, bh, bd, ht),
+                    "total_bins": total_bins,             
+                    "unfittable_count": unfittable_count  
+                }
+                st.success("✅ Analysis Complete. View results in Tab 2.")
             else:
-                st.error("⚠️ Add items to the manifest first.")
-
-
+                st.error("⚠️ All items were skipped. Please check your dimensions.")
+        else:
+            st.error("⚠️ Add items to the manifest first.")
 # TAB 2: DETAILED ANALYSIS & 3D MAP
 # ==========================================
 with tab2:
@@ -689,11 +685,11 @@ with tab3:
                 "Safety": "Floor" if x.y == 0 else "Stacked"
             } for i, x in enumerate(placements)
         ]
-        st.dataframe(pd.DataFrame(manifest), use_container_width="True", hide_index=True)
+        st.dataframe(pd.DataFrame(manifest), use_container_width=True, hide_index=True)
         st.markdown("#### 📥 Export Packing Data")
         
-        # Create a detailed report for the CSV
-        # We include summary stats at the top of the CSV for the manager
+        # Create a detailed report for the json
+        # We include summary stats at the top of the json for the manager
         report_summary = pd.DataFrame([
             {"Category": "SUMMARY", "Key": "Utilization", "Value": f"{efficiency:.2f}%"},
             {"Category": "SUMMARY", "Key": "Total Weight", "Value": f"{total_weight} kg"},
@@ -707,14 +703,19 @@ with tab3:
         } for p in placements])
 
         # Combine into one file
-        final_csv_df = pd.concat([report_summary, report_details], ignore_index=True)
-        csv_bytes = final_csv_df.to_csv(index=False).encode('utf-8')
+        # Combine the summary and details
+        final_df = pd.concat([report_summary, report_details], ignore_index=True)
+        
+        # Convert to JSON instead of json (indent=4 makes it pretty and readable!)
+        json_string = final_df.to_json(orient='records', indent=4)
+        json_bytes = json_string.encode('utf-8')
 
+        # Update the download button for JSON
         st.download_button(
-            label="🚀 Download Comprehensive Packing Report (.CSV)",
-            data=csv_bytes,
-            file_name="packing_optimization_report.csv",
-            mime="text/csv",
+            label="🚀 Download Comprehensive Packing Report (.JSON)",
+            data=json_bytes,
+            file_name="packing_optimization_report.json",
+            mime="application/json",
             use_container_width=True
         )
 

@@ -12,4 +12,4 @@ plotly>=5.15.0
 py3dbp
 
 # Optional
-# openai
+openai
