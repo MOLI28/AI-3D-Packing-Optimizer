@@ -10,18 +10,17 @@ An intelligent, operations-focused Decision Support System (DSS) designed to sol
 ---
 
 ## 📑 Table of Contents
-1. [System Interface & Dashboards](#-system-interface--dashboards)
-2. [Core Architecture & Algorithm](#-core-architecture--algorithm)
-3. [Key Features & Business Value](#-key-features--business-value)
-4. [Technology Stack](#-technology-stack)
-5. [Directory Structure](#-directory-structure)
-6. [Local Installation](#-local-installation)
-7. [API & Data Schemas](#-api--data-schemas)
-8. [Future Roadmap](#-future-roadmap)
+1. [System Interface & Dashboards](#system-interface--dashboards)
+2. [Core Architecture & Algorithm](#core-architecture--algorithm)
+3. [Key Features & Business Value](#key-features--business-value)
+4. [Technology Stack](#technology-stack)
+5. [Directory Structure](#directory-structure)
+6. [Local Installation](#local-installation)
+7. [API & Data Schemas](#api--data-schemas)
+8. [Future Roadmap](#future-roadmap)
 
 ---
-
-## 🖥️ System Interface & Dashboards
+## System Interface & Dashboards
 
 ### 1. Data Ingestion & Parameterization
 ![Data Ingestion](ui_dashboard.png)
@@ -37,7 +36,7 @@ An intelligent, operations-focused Decision Support System (DSS) designed to sol
 
 ---
 
-## 🧠 Core Architecture & Algorithm
+## Core Architecture & Algorithm
 
 Because exact 3D-BPP is an **NP-Hard** computational challenge, a brute-force approach causes unacceptable latency. This engine achieves sub-2-second execution times by utilizing a proprietary **Layer-Building Shelf Heuristic (H1)**.
 
@@ -49,7 +48,7 @@ Because exact 3D-BPP is an **NP-Hard** computational challenge, a brute-force ap
 
 ---
 
-## 🚀 Key Features & Business Value
+## Key Features & Business Value
 
 * **Dynamic Parameterization:** Input exact physical boundaries (Width, Height, Depth) for any container, simulating anything from a wooden crate to a 53-foot commercial truck.
 * **Physics-Based Safety Limits:** Automatically prevents heavy items from being stacked on top of fragile cargo, and continuously calculates the aggregate midpoint to prevent vehicle rollover risks.
@@ -59,7 +58,7 @@ Because exact 3D-BPP is an **NP-Hard** computational challenge, a brute-force ap
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Layer | Technology | Purpose |
 | :--- | :--- | :--- |
@@ -70,7 +69,7 @@ Because exact 3D-BPP is an **NP-Hard** computational challenge, a brute-force ap
 
 ---
 
-## 📂 Directory Structure
+##  Directory Structure
 
 ```text
 AI-3D-Packing-Optimizer/
@@ -87,33 +86,35 @@ AI-3D-Packing-Optimizer/
 ├── requirements.txt            # Python dependencies
 ├── .gitignore                  # Git tracking exclusions
 └── README.md                   # System documentation
+```
 
+## Local installation
 
-**💻 Local Installation**
-
-**To run this application on your local machine, ensure you have Python 3.10+ installed.**
+To run this application on your local machine, ensure you have Python 3.10+ installed.
 
 1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/YMOLI28/AI-3D-Packing-Optimizer.git](https://github.com/MOLI28/AI-3D-Packing-Optimizer.git)
-   cd AI-3D-Packing-Optimizer
-
-2.**Create a Virtual Environment (Optional but Recommended):**
+```bash
+git clone [https://github.com/MOLI28/AI-3D-Packing-Optimizer.git](https://github.com/MOLI28/AI-3D-Packing-Optimizer.git)
+cd AI-3D-Packing-Optimizer
+```
+2. **Create a Virtual Environment (Optional but Recommended):**
 ```bash
   python -m venv venv
   source venv/bin/activate  # On Windows use: venv\Scripts\activate
+```
 
 3. **Install dependencies:**
    ```bash
      pip install -r requirements.txt
+   ```
 
-4.**Launch the application:**
+4. **Launch the application:**
 ```bash
   streamlit run app.py
-
+```
 The application will automatically open in your default web browser at http://localhost:8501
 
-## 🗄️ API & Data Schemas
+## API & Data Schemas
 
 The system requires bulk inventory uploads via JSON. Ensure your manifest follows this strict schema for accurate heuristic processing:
 
@@ -139,13 +140,17 @@ The system requires bulk inventory uploads via JSON. Ensure your manifest follow
     "is_fragile": true
   }
 ]
-🔮## 🔮 Future Roadmap
+```
+## Future Roadmap
 * [ ] **Weight Distribution Heatmap:** Add a 2D floor-plan view showing weight concentration.
 * [ ] **Cylinder Support:** Upgrade the AABB logic to handle barrels and cylindrical cargo.
 * [ ] **Database Integration:** Connect to PostgreSQL/AWS for live WMS (Warehouse Management System) sync.
 
 ---
-**Developer:** Moli Maheshwari  
-**Academic Program:** B.Tech Computer Science Candidate (2028) | Banasthali Vidyapith  
-**Contact:** (https://www.linkedin.com/in/moli-maheshwari-98a725313/)
+## Developer
+
+**Moli Maheshwari**  
+B.Tech Computer Science Candidate (2028) | Banasthali Vidyapith  
+**LinkedIn:** https://www.linkedin.com/in/moli-maheshwari-98a725313/  
+**Email:** molimaheshwari28@gmail.com
 
