@@ -1,5 +1,5 @@
-# 📦 AI-Driven 3D Packing Optimizer**
-[🚀 CLICK HERE TO VIEW THE LIVE APPLICATION 🚀](https://ai-3d-packing-optimizer-mrml9fvedyuayqyi8rcbva.streamlit.app/)**
+# 📦 AI-Driven 3D Packing Optimizer
+[🚀 CLICK HERE TO VIEW THE LIVE APPLICATION 🚀](https://ai-3d-packing-optimizer-mrml9fvedyuayqyi8rcbva.streamlit.app/)
 
 ![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)
 ![Framework](https://img.shields.io/badge/Framework-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
